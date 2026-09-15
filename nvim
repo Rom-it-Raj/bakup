@@ -67,6 +67,8 @@ Plug 'kevinhwang91/promise-async'
 Plug 'numToStr/Comment.nvim'
 Plug 'norcalli/nvim-colorizer.lua'
 
+Plug 'saadparwaiz1/cmp_luasnip'
+
 Plug 'scottmckendry/cyberdream.nvim'
 call plug#end()
 " --- END PLUGINS ---
@@ -102,12 +104,19 @@ lua << EOF
 require("mason").setup()
 require("mason-lspconfig").setup()
 
+
+
+require("luasnip.loaders.from_vscode").lazy_load()
 -- 1. CMP (Autocomplete) Setup
 local cmp = require'cmp'
+local luasnip = require'luasnip'
+
+
+
 cmp.setup({
 	snippet = {
 		expand = function(args)
-		vim.fn["vsnip#anonymous"](args.body) 
+			require('luasnip').lsp_expand(args.body)
 		end,
 	},
 	window = {
@@ -125,8 +134,7 @@ cmp.setup({
 		{ name = 'nvim_lsp', priority = 100},
 		{ name = 'vsnip', priority = 50 }, 
 		{ name = 'luasnip', priority = 20 }, 
-	}, {
-		{ name = 'buffer' },
+		{ name = 'buffer', priority = 20 },
 	})
 })
 
@@ -150,16 +158,39 @@ map('n', 'gD', vim.lsp.buf.declaration, bufopts)
 map('n', 'gd', vim.lsp.buf.definition, bufopts)
 end
 
-local lspconfig = require('lspconfig')
+--local lspconfig = require('lspconfig')
 
-lspconfig.verible.setup({
+vim.lsp.config('svls', {
+	cmd = {'svls'},
 	on_attach = on_attach,
-  cmd = { "verible-verilog-ls", "--rules_config_search" },
-  filetypes = { "verilog", "systemverilog" },
-  root_dir = lspconfig.util.root_pattern("verible.filelist", ".git"),
-  single_file_support = false,
+	capabilities = capabilities,
+	filetypes = {"verilog", "systemverilog"},
 })
 
+local lspconfig = require('lspconfig')
+
+lspconfig.svls.setup({
+    cmd = {'svls'},
+    on_attach = on_attach,
+    capabilities = capabilities,
+    filetypes = {"verilog", "systemverilog"},
+})
+
+lspconfig.verible.setup({
+    on_attach = on_attach,
+    capabilities = capabilities,
+    cmd = {'verible-verilog-ls'},
+    filetypes = {"verilog", "systemverilog"},
+    root_markers = { 'verible.filelist', '.git' },
+})
+
+vim.lsp.config('verible', {
+	on_attach = on_attach,
+	capabilities = capabilities,
+	cmd = {'verible-verilog-ls'},
+	filetypes = {"verilog", "systemverilog"},
+	root_markers = { 'verible.filelist', '.git' },
+	})
 
 vim.lsp.config('clangd', {
 	on_attach = on_attach,
@@ -191,7 +222,11 @@ settings = {
 	capabilities = capabilities,
 	})
 
-	require("luasnip.loaders.from_vscode").lazy_load()
+--local servers = { "pyright", "clangd", "svls", "verible"}
+
+--for _, server in ipairs(servers) do
+--  vim.lsp.enable(server)
+--end
 
 -- 3. Treesitter (Protected Call to fix your crash)
 local status, ts = pcall(require, "nvim-treesitter.configs")
@@ -291,10 +326,19 @@ vim.filetype.add({
   },
 })
 
+vim.api.nvim_create_autocmd("BufWritePre", {
+    pattern = { "*.v", "*.sv", "*.svh" },
+    callback = function()
+        vim.lsp.buf.format({ 
+            async = false, 
+            name = "verible" 
+        })
+    end,
+})
 
 EOF
 
-autocmd BufWritePost *.v lua vim.lsp.buf.format({ async = false })
+#autocmd BufWritePost *.v lua vim.lsp.buf.format({ async = false })
 let g:airline_powerline_fonts = 0
 let g:airline_left_sep = ''
 let g:airline_right_sep = ''

@@ -44,7 +44,7 @@ alias up='sudo pacman -Syuu'
 alias lz='lazygit'
 alias ninit='nvim ~/.config/nvim/init.vim'
 alias tf='gdu / -i /mnt/c,/usr/lib/wsl -C'
-alias about='fastfetch'
+alias about='fastfetch --logo arch'
 alias h='cd ~'
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -250,3 +250,4 @@ make_schem() {
 }
 export BUN_INSTALL="$HOME/.BUN"
 export PATH="$BUN_INSTALL/bin:$PATH"
+export PATH="$HOME/.cargo/bin:$PATH"
