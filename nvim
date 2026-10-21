@@ -1,4 +1,4 @@
-set autoindent
+met autoindent
 set tabstop=2
 set shiftwidth=2
 set smarttab
@@ -70,6 +70,12 @@ Plug 'norcalli/nvim-colorizer.lua'
 Plug 'saadparwaiz1/cmp_luasnip'
 
 Plug 'scottmckendry/cyberdream.nvim'
+
+Plug 'jim-at-jibba/micropython.nvim'
+
+Plug 'folke/snacks.nvim'
+
+Plug 'https://github.com/nvim-java/nvim-java.git'
 call plug#end()
 " --- END PLUGINS ---
 
@@ -335,6 +341,17 @@ vim.api.nvim_create_autocmd("BufWritePre", {
         })
     end,
 })
+
+require("micropython_nvim").setup({
+  port = "auto",          -- "auto", a port like "/dev/ttyUSB0", or "id:<serial>"
+  debug = false,
+  upload_on_save = false, -- upload project files to the device when you save them
+  ui = {
+		picker_layout = "select", -- snacks.nvim picker layout
+  },
+})
+
+vim.keymap.set("n", "<C-p>", require("micropython_nvim").run)
 
 EOF
 

@@ -60,7 +60,7 @@ alias stop='sudo btop --force-utf'
 alias sql='psql -U rom -d test'
 alias yt='youtube-tui'
 alias kaz='cd ~/dev/web/kazilen-backend/djangoproj && source ../venv/bin/activate'
-alias nkaz='cd /home/romit/dev/new_web/kazilen-backend/ && source /home/romit/dev/new_web/kazilen-backend/.venv/bin/activate'
+alias nkaz='cd /home/romit/dev/new_web/kazilen-backend-v2/ && source /home/romit/dev/new_web/kazilen-backend-v2/.venv/bin/activate'
 alias yc='yazi'
 alias min='minio server ~/minio-data --address ":8888" --console-address ":8889"'
 alias pio_run='pio run --target upload'
@@ -248,6 +248,7 @@ make_schem() {
 	yosys -p "read_verilog rtl/${base}.v ; synth -auto-top ; abc -g gates ; write_json build/${base}.json"
 	netlistsvg build/$base.json -o build/$base.svg
 }
-export BUN_INSTALL="$HOME/.BUN"
+export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/home/romit/Documents/oss_cad/oss-cad-suite/bin:$PATH"
