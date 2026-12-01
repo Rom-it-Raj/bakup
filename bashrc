@@ -1,4 +1,3 @@
-
 white=$(tput sgr0);
 bule=$(tput setaf 222);
 usrblue=$(tput setaf 33);
@@ -65,6 +64,11 @@ alias yc='yazi'
 alias min='minio server ~/minio-data --address ":8888" --console-address ":8889"'
 alias pio_run='pio run --target upload'
 alias pio_com='pio run -t compiledb'
+alias oss='source /home/romit/Documents/oss_cad/oss-cad-suite/environment'
+alias qwen='llama-server -m /home/romit/dev/ai.gguf --port 8080'
+alias npm='bun'
+alias npx='bunx'
+alias fpgaai='cd /home/romit/dev/fpgaai && source ./.venv/bin/activate'
 
 bak (){
 	main="$PWD"
@@ -85,9 +89,9 @@ function y() {
 	rm -f -- "$tmp"
 }
 
-mcd (){	
-	mkdir $1 
-	cd $1 
+mcd (){
+	mkdir $1
+	cd $1
 }
 export -f mcd;
 
@@ -121,7 +125,7 @@ r (){
 		*) echo "not good file"
 		;;
 	esac
-	
+
 }
 export -f r;
 
@@ -165,27 +169,36 @@ run_hdl (){
 	local main_v=$1
 	local file="${1##*/}"
 	local base=${file%.*}
-	local test_b="tb/${base}_tb.v"
+	local test_b
 	echo "running verilog sim"
 	echo ""
 	echo "select TestBench :"
-	select test_b in tb/*v; do
+	select test_b in tb/*.{v,sv}; do
 		if [ -n "$test_b" ]; then
 			echo "Selected: $test_b"
 			break
-		else 
+		else
 			echo "something wrong"
 		fi
 	done
+	local extension="${test_b##*.}"
 
 	shopt -s nullglob
-  local rtl_files=(rtl/include/*.v)
-  local tb_files=(tb/*.v)
+  local rtl_files=(rtl/include/*.{v,sv})
   shopt -u nullglob
-	
-	iverilog -o "simulation" $main_v "${rtl_files[@]}" $test_b
-	mv "simulation" sim/
-	vvp "sim/simulation"
+	local vcd_file	
+	if [ "$extension" = "sv" ]; then
+		local tb_name="${test_b##*/}"
+		local tb_module="${tb_name%.*}"
+		verilator --binary --timing --trace -Wno-fatal \
+			$main_v "${rtl_files[@]}" "$test_b" \
+			--top-module "$tb_module" \
+			-Mdir "./sim/sv" -o "sim_sv" && "./sim/sv/sim_sv"
+	else
+		iverilog -g2012 -o "simulation" $main_v "${rtl_files[@]}" $test_b
+		mv "simulation" sim/
+		vvp "sim/simulation"
+	fi
 	echo " "
 	echo "=================================================="
 	echo " "
@@ -196,8 +209,10 @@ export -f run_hdl;
 
 hdl_make() {
 	local base=$1
-	local v_file="${base}.v"
-	local test_b="${base}_tb.v"
+	local extension="${1##*.}"
+	local base="${base%.*}"
+	local v_file="${base}.${extension}"
+	local test_b="${base}_tb.${extension}"
 	mkdir $base
 	cd $base
 	git init
@@ -206,7 +221,7 @@ module ${base}();
 
 endmodule
 EOF
-	
+
 cat<<EOF > "$test_b"
 \`timescale 1ns / 10ps
 
@@ -229,7 +244,6 @@ EOF
 	mkdir build
 	mkdir sim
 	touch verible.filelist
-
 	find rtl tb -type f \( -name "*.v" -o -name "*.sv" -o -name "*.svh" \) | sort > verible.filelist
 
 }
@@ -239,6 +253,17 @@ load_verible_list () {
 	find rtl tb -type f \( -name "*.v" -o -name "*.sv" -o -name "*.svh" \) | sort > verible.filelist
 }
 export -f load_verible_list;
+
+make_schem_sub() {
+    local main_v=$1
+    local file="${1##*/}"
+    local base=${file%.*}
+    echo $file
+
+    yosys -p "read_verilog rtl/include/*.v rtl/${base}.v ; synth -auto-top ; abc -g gates ; write_json build/${base}.json"
+    netlistsvg build/$base.json -o build/$base.svg
+}
+
 
 make_schem() {
 	local main_v=$1
@@ -252,3 +277,4 @@ export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="/home/romit/Documents/oss_cad/oss-cad-suite/bin:$PATH"
+export PATH="$HOME/opt/openEMS/bin:$PATH"

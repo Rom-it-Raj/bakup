@@ -1,4 +1,4 @@
-met autoindent
+set autoindent 
 set tabstop=2
 set shiftwidth=2
 set smarttab
@@ -10,8 +10,9 @@ set foldlevel=99
 set rnu
 set nu
 set termguicolors
-set clipboard+=unamedplus
+set clipboard+=unnamedplus
 
+set laststatus=2
 lua vim.g.deprecation_warnings = false
 " --- PLUGINS ---
 call plug#begin()
@@ -89,7 +90,11 @@ let g:NERDTreeDirArrowCollapsible="~"
 let g:airline#extensions#tabline#enabled = 1
 "let g:airline_theme="jellybeans"
 let g:airline_powerline_fonts = 1
+let g:airline_powerline_fonts = 0
+let g:airline_left_sep = ''
+let g:airline_right_sep = ''
 
+let g:airline#extensions#whitespace#enabled = 0
 " --- Mappings ---
 nnoremap <C-n> :NERDTree<CR>
 nnoremap <C-t> :NERDTreeToggle<CR>
@@ -104,6 +109,7 @@ nnoremap <C-b> <cmd>Telescope buffers<cr>
 nnoremap <C-h> <cmd>Telescope help_tags<cr>
 nnoremap <C-x> :HexToggle <CR>
 nnoremap <C-m> <cmd>lua vim.lsp.buf.format() <CR>
+
 
 " --- LUA CONFIG ---
 lua << EOF
@@ -154,49 +160,17 @@ cmp.setup.cmdline(':', {
 	matching = { disallow_symbol_nonprefix_matching = false }
 })
 
--- 2. LSP Setup
+
 local capabilities = require('cmp_nvim_lsp').default_capabilities()
 local on_attach = function(client, bufnr)
-client.server_capabilities.documentFormattingProvider = false
-local map = vim.keymap.set
-local bufopts = {noremap = true, silent = true, buffer=bufnr}
-map('n', 'gD', vim.lsp.buf.declaration, bufopts)
-map('n', 'gd', vim.lsp.buf.definition, bufopts)
+	client.server_capabilities.documentFormattingProvider = false
+	local map = vim.keymap.set
+	local bufopts = {noremap = true, silent = true, buffer=bufnr}
+	map('n', 'gD', vim.lsp.buf.declaration, bufopts)
+	map('n', 'gd', vim.lsp.buf.definition, bufopts)
 end
 
 --local lspconfig = require('lspconfig')
-
-vim.lsp.config('svls', {
-	cmd = {'svls'},
-	on_attach = on_attach,
-	capabilities = capabilities,
-	filetypes = {"verilog", "systemverilog"},
-})
-
-local lspconfig = require('lspconfig')
-
-lspconfig.svls.setup({
-    cmd = {'svls'},
-    on_attach = on_attach,
-    capabilities = capabilities,
-    filetypes = {"verilog", "systemverilog"},
-})
-
-lspconfig.verible.setup({
-    on_attach = on_attach,
-    capabilities = capabilities,
-    cmd = {'verible-verilog-ls'},
-    filetypes = {"verilog", "systemverilog"},
-    root_markers = { 'verible.filelist', '.git' },
-})
-
-vim.lsp.config('verible', {
-	on_attach = on_attach,
-	capabilities = capabilities,
-	cmd = {'verible-verilog-ls'},
-	filetypes = {"verilog", "systemverilog"},
-	root_markers = { 'verible.filelist', '.git' },
-	})
 
 vim.lsp.config('clangd', {
 	on_attach = on_attach,
@@ -228,11 +202,6 @@ settings = {
 	capabilities = capabilities,
 	})
 
---local servers = { "pyright", "clangd", "svls", "verible"}
-
---for _, server in ipairs(servers) do
---  vim.lsp.enable(server)
---end
 
 -- 3. Treesitter (Protected Call to fix your crash)
 local status, ts = pcall(require, "nvim-treesitter.configs")
@@ -250,8 +219,15 @@ if status then
 	},
 	})
 
-	require('telescope').setup{}
-	require("toggleterm").setup()
+	require('telescope').setup({
+		float_opts = {
+				borderchars = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
+			}
+	})
+	require("toggleterm").setup({
+		float_opts = { border = "curved",}
+	}
+	)
 
 	require("themery").setup({
 	themes = {"purify", "kanagawa", "monokai-pro", "kanagawa-dragon", "tokyodark", "aura-dark", "github", "catppuccin-latte", "monokai-pro-light", "cyberdream-light"},
@@ -321,45 +297,7 @@ if status then
 
 	require('gitsigns').setup()
 	require('Comment').setup()
-	-- Suppress specific deprecation messages
-
-vim.filetype.add({
-  extension = {
-    v = "verilog",
-    sv = "systemverilog",
-    vh = "verilog",
-    svh = "systemverilog",
-  },
-})
-
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = { "*.v", "*.sv", "*.svh" },
-    callback = function()
-        vim.lsp.buf.format({ 
-            async = false, 
-            name = "verible" 
-        })
-    end,
-})
-
-require("micropython_nvim").setup({
-  port = "auto",          -- "auto", a port like "/dev/ttyUSB0", or "id:<serial>"
-  debug = false,
-  upload_on_save = false, -- upload project files to the device when you save them
-  ui = {
-		picker_layout = "select", -- snacks.nvim picker layout
-  },
-})
-
-vim.keymap.set("n", "<C-p>", require("micropython_nvim").run)
 
 EOF
 
-#autocmd BufWritePost *.v lua vim.lsp.buf.format({ async = false })
-let g:airline_powerline_fonts = 0
-let g:airline_left_sep = ''
-let g:airline_right_sep = ''
 
-let g:airline#extensions#whitespace#enabled = 0
-
-set laststatus=2
