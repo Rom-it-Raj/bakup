@@ -292,7 +292,13 @@ if status then
 	require'notify'.setup({ background_colour = "#010101" })
 	require'noice'.setup({
 	cmdline = { enabled=true, view="cmdline_popup" },
-	messages={ enabled=true, view='notify', view_error='notify', view_warn='notify' }
+	messages={ enabled=true, view='notify', view_error='notify', view_warn='notify' },
+  win_options = {
+    winhighlight = {
+      Normal = "NormalFloat",
+      FloatBorder = "FloatBorder"
+    },
+  }
 	})
 
 	require('gitsigns').setup()

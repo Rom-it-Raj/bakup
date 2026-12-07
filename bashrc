@@ -68,7 +68,7 @@ alias oss='source /home/romit/Documents/oss_cad/oss-cad-suite/environment'
 alias qwen='llama-server -m /home/romit/dev/ai.gguf --port 8080'
 alias npm='bun'
 alias npx='bunx'
-alias fpgaai='cd /home/romit/dev/fpgaai && source ./.venv/bin/activate'
+alias fpgaai='cd /home/romit/dev/fpgaai && source ./.env/bin/activate'
 
 bak (){
 	main="$PWD"
